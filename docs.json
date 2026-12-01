@@ -308,5 +308,63 @@
   "thumbnails": {
     "appearance": "light",
     "background": "/images/docs_3_seo.png"
-  }
+  },
+  "redirects": [
+    {
+      "source": "/curate",
+      "destination": "/operate"
+    },
+    {
+      "source": "/curate/concepts",
+      "destination": "/operate/concepts"
+    },
+    {
+      "source": "/curate/authentication",
+      "destination": "/operate/authentication"
+    },
+    {
+      "source": "/curate/api/oms",
+      "destination": "/operate/api/oms"
+    },
+    {
+      "source": "/curate/ui/user-management",
+      "destination": "/operate/ui/user-management"
+    },
+    {
+      "source": "/usdup",
+      "destination": "/learn/usdup"
+    },
+    {
+      "source": "/supervaults/overview",
+      "destination": "/learn/supervaults"
+    },
+    {
+      "source": "/supervaults/economics",
+      "destination": "/learn/supervaults/economics"
+    },
+    {
+      "source": "/supervaults/transaction-lifecycle",
+      "destination": "/learn/supervaults/transaction-lifecycle"
+    },
+    {
+      "source": "/introduction",
+      "destination": "/"
+    },
+    {
+      "source": "/learn/superform-protocol",
+      "destination": "/learn/learn"
+    },
+    {
+      "source": "/supervaults/deployment-addresses",
+      "destination": "/deployment-addresses"
+    },
+    {
+      "source": "/integrate-superform/deployment-addresses",
+      "destination": "/deployment-addresses"
+    },
+    {
+      "source": "/superform-core/deployment-addresses",
+      "destination": "/deployment-addresses"
+    }
+  ]
 }

@@ -103,6 +103,53 @@ When `is_stale` is true, re-publish before relying on the artifact for execution
 curl https://erebor.superform.xyz/api/v1/merkle/published/8453/{vault_address}
 ```
 
+## Look Up a Hook Proof
+
+The public Erebor API looks up a leaf by its hook address and the exact bytes returned by the hook's `inspect` function. To find a hook's deployment address and argument types, filter `GET /api/v1/registry/hooks` by `name` and `chain_id`, then read `addresses` and `inspect_params` from the matching entry. Use `GET /api/v1/registry/hooks/{id}` when you have the registry entry's UUID.
+
+The examples below look up `ApproveAndSwapKyberSwapHook` on Ethereum (`chain_id=1`) with USDC as the output token. For this hook, `encoded_args` is the packed 20-byte USDC address.
+
+### Vault strategy hooks proof
+
+Pass the vault address to select its strategy tree. This example uses the Flagship USDC SuperVault. Omit `config_version` to select the tree that matches the vault's active onchain strategy hooks root.
+
+```bash
+curl --get 'https://erebor.superform.ninja/api/v1/merkle/proofs/lookup' \
+  --data-urlencode 'chain_id=1' \
+  --data-urlencode 'vault_address=0xf6EbeA08a0Dfd44825f67Fa9963911c81BE2a947' \
+  --data-urlencode 'hook_address=0xcF5419270C9415E44c97E595c505708cfA334C30' \
+  --data-urlencode 'encoded_args=0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+```
+
+Read the proof from `data.proof`. A `404` means Erebor could not find the requested strategy tree or the matching leaf.
+
+### Global hooks proof
+
+Submit a one-item batch with `tree_type` set to `global` to search Erebor's current global tree for the chain. Omit `vault_address` and `config_version`.
+
+```bash
+curl 'https://erebor.superform.ninja/api/v1/merkle/proofs/lookup:batch' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "chain_id": 1,
+    "tree_type": "global",
+    "items": [
+      {
+        "hook_address": "0xcF5419270C9415E44c97E595c505708cfA334C30",
+        "encoded_args": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      }
+    ]
+  }'
+```
+
+Check the status of each item in `data.results`, even when the response is HTTP `200`.
+
+| Status | Meaning |
+|--------|---------|
+| `ok` | The item includes `proof` and `tree_root`. Verify `tree_root` against the SuperVaultAggregator's onchain `getGlobalHooksRoot()` before using the proof. |
+| `not_found` | Erebor's current global tree lacks the hook and arguments. |
+| `tree_not_found` | Erebor has no current global tree for this chain. This can occur even when the aggregator has an active onchain global hooks root. |
+
 ## Emergency Exit Dependency
 
 Emergency liquidity exit requires an active withdrawal hook for the target yield source. If the active config has no matching withdrawal hook or the proof artifact is missing the leaf, the Pause page cannot arm that source until the merkle configuration is fixed.
@@ -118,7 +165,8 @@ Emergency liquidity exit requires an active withdrawal hook for the target yield
 | `/api/v1/merkle/configs/activate` | PUT | Activate a version |
 | `/api/v1/merkle/trees` | GET | List trees for a vault |
 | `/api/v1/merkle/proofs` | GET | List proofs |
-| `/api/v1/merkle/proofs/lookup` | GET | Lookup one proof |
+| `/api/v1/merkle/proofs/lookup` | GET | Look up one vault strategy proof |
+| `/api/v1/merkle/proofs/lookup:batch` | POST | Look up strategy or global hooks proofs |
 | `/api/v1/merkle/generate` | POST | Start generation |
 | `/api/v1/merkle/jobs/{id}` | GET | Poll generation job |
 | `/api/v1/merkle/sync` | GET | Determine root sync action |

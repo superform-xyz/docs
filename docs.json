@@ -331,6 +331,14 @@
       "destination": "/operate/ui/user-management"
     },
     {
+      "source": "/curate/ui/create-vault",
+      "destination": "/operate/ui/create-vault"
+    },
+    {
+      "source": "/curate/api/strategy",
+      "destination": "/operate/api/strategy"
+    },
+    {
       "source": "/usdup",
       "destination": "/learn/usdup"
     },
